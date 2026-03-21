@@ -1,4 +1,4 @@
-namespace ArkanoidWinForms.Logic
+namespace Arkanoid.WinForms.Colors
 {
     /// <summary>
     /// Константы цветов для блоков
@@ -34,6 +34,6 @@ namespace ArkanoidWinForms.Logic
         public const int VariationR = 10;
         public const int VariationG = 5;
         public const int VariationB = 10;
-        public const int MaxRGBValue = 255;
+        public const int MaxRgbValue = 255;
     }
 }

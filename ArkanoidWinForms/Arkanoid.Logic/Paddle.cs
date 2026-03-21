@@ -1,4 +1,4 @@
-namespace ArkanoidWinForms.Logic
+namespace Arkanoid.Logic
 {
     /// <summary>
     /// Представляет платформу, управляемую игроком
@@ -32,7 +32,17 @@ namespace ArkanoidWinForms.Logic
             set => currentWidth = value;
         }
 
-        /// <summary>Высота (всегда стандартная)</summary>
+        /// <summary>Высота (стандартная)</summary>
         public int ObjectHeight => DefaultHeight;
+
+        /// <summary>
+        /// Начальная ширина платформы
+        /// </summary>
+        public static int StartWidth { get; internal set; }
+
+        /// <summary>
+        /// Высота платформы (статическое свойство)
+        /// </summary>
+        public static int Height { get; internal set; }
     }
 }

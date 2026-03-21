@@ -1,6 +1,4 @@
-using ArkanoidWinForms.Logic;
-
-namespace ArkanoidWinForms
+namespace Arkanoid.Logic
 {
     /// <summary>
     /// Основной игровой движок
@@ -10,14 +8,13 @@ namespace ArkanoidWinForms
         private readonly Random random = new Random();
         private readonly List<Block> activeBlocks = new List<Block>();
         private readonly List<PowerUp> activePowerUps = new List<PowerUp>();
-        private Paddle gamePaddle;
-        private Ball gameBall;
+        private Paddle gamePaddle = null!;
+        private Ball gameBall = null!;
         private bool isGameStarted;
-        // События
-        public event Action<Block> BlockDestroyed;
-        public event Action<PowerUp> PowerUpCollected;
-        public event Action GameOver;
-        public event Action GameWon;
+        public event Action<Block>? BlockDestroyed;
+        public event Action<PowerUp>? PowerUpCollected;
+        public event Action? GameOver;
+        public event Action? GameWon;
 
         /// <summary>
         /// Создает новую игру
@@ -53,41 +50,22 @@ namespace ArkanoidWinForms
         private void CreateBlocks()
         {
             activeBlocks.Clear();
-            var rowDefinitions = new (Color RowColor, int RowHealth)[]
+            var rowHealthDefinitions = new int[]
             {
-                (Color.FromArgb(ColorConstants.LightPinkR, ColorConstants.LightPinkG, ColorConstants.LightPinkB), 1),
-                (Color.FromArgb(ColorConstants.PinkLightR, ColorConstants.PinkLightG, ColorConstants.PinkLightB), 1),
-                (Color.FromArgb(ColorConstants.PinkR, ColorConstants.PinkG, ColorConstants.PinkB), 2),
-                (Color.FromArgb(ColorConstants.DarkPinkR, ColorConstants.DarkPinkG, ColorConstants.DarkPinkB), 2),
-                (Color.FromArgb(ColorConstants.PurplePinkR, ColorConstants.PurplePinkG, ColorConstants.PurplePinkB), 3),
-                (Color.FromArgb(ColorConstants.PurpleR, ColorConstants.PurpleG, ColorConstants.PurpleB), 3),
-                (Color.FromArgb(ColorConstants.DarkPurpleR, ColorConstants.DarkPurpleG, ColorConstants.DarkPurpleB), 1),
-                (Color.FromArgb(ColorConstants.VeryDarkPurpleR, ColorConstants.VeryDarkPurpleG, ColorConstants.VeryDarkPurpleB), 2)
+                1, 1, 2, 2, 3, 3, 1, 2
             };
             for (var rowIndex = 0; rowIndex < GameConstants.BlockRows; rowIndex++)
             {
-                var (rowColor, rowHealth) = rowDefinitions[rowIndex % rowDefinitions.Length];
+                var rowHealth = rowHealthDefinitions[rowIndex % rowHealthDefinitions.Length];
                 for (var columnIndex = 0; columnIndex < GameConstants.BlockColumns; columnIndex++)
                 {
                     var blockX = GameConstants.BlocksOffsetLeft +
                                 columnIndex * (Block.DefaultWidth + GameConstants.BlockSpacing);
                     var blockY = GameConstants.BlocksOffsetTop +
                                 rowIndex * (Block.DefaultHeight + GameConstants.BlockSpacing);
-                    var newBlock = new Block(blockX, blockY, rowHealth)
-                    {
-                        BlockColor = rowColor
-                    };
-                    // Добавляем вариацию цвета для четных колонок
-                    if (columnIndex % 2 == 0)
-                    {
-                        var currentColor = newBlock.BlockColor;
-                        newBlock.BlockColor = Color.FromArgb(
-                            Math.Min(ColorConstants.MaxRGBValue, currentColor.R + ColorConstants.VariationR),
-                            Math.Min(ColorConstants.MaxRGBValue, currentColor.G + ColorConstants.VariationG),
-                            Math.Min(ColorConstants.MaxRGBValue, currentColor.B + ColorConstants.VariationB)
-                        );
-                    }
-                    // Шанс на усиление
+                    var newBlock = new Block(blockX, blockY, rowHealth);
+                    newBlock.RowIndex = rowIndex;
+                    newBlock.ColumnIndex = columnIndex;
                     if (random.NextDouble() < GameConstants.PowerUpSpawnChance)
                     {
                         var halfBlockWidth = Block.DefaultWidth / 2f;
@@ -255,11 +233,9 @@ namespace ArkanoidWinForms
                         {
                             activePowerUps.Add(currentBlock.ContainedPowerUp);
                         }
-
                         activeBlocks.RemoveAt(blockIndex);
                         BlockDestroyed?.Invoke(currentBlock);
                     }
-
                     break; // Только одно столкновение за кадр
                 }
             }
@@ -310,7 +286,6 @@ namespace ArkanoidWinForms
                     gameBall.SpeedY *= Ball.SpeedMultiplier;
                     break;
             }
-
             PowerUpCollected?.Invoke(powerUp);
         }
 

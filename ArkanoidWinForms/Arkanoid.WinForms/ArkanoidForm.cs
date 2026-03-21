@@ -1,5 +1,5 @@
-using ArkanoidWinForms.Logic;
-
+using Arkanoid.Logic;
+using Arkanoid.WinForms.Colors;
 namespace ArkanoidWinForms
 {
     /// <summary>
@@ -37,16 +37,28 @@ namespace ArkanoidWinForms
         private readonly Color redColor = Color.Red;
         private readonly Color blueColor = Color.Blue;
         private readonly Color greenColor = Color.Green;
-        private ArkanoidGame gameEngine;
-        private System.Windows.Forms.Timer gameLoopTimer;
+        // Цвета для блоков из ColorConstants
+        private readonly Color[] blockColors = new Color[]
+        {
+            Color.FromArgb(ColorConstants.LightPinkR, ColorConstants.LightPinkG, ColorConstants.LightPinkB),
+            Color.FromArgb(ColorConstants.PinkLightR, ColorConstants.PinkLightG, ColorConstants.PinkLightB),
+            Color.FromArgb(ColorConstants.PinkR, ColorConstants.PinkG, ColorConstants.PinkB),
+            Color.FromArgb(ColorConstants.DarkPinkR, ColorConstants.DarkPinkG, ColorConstants.DarkPinkB),
+            Color.FromArgb(ColorConstants.PurplePinkR, ColorConstants.PurplePinkG, ColorConstants.PurplePinkB),
+            Color.FromArgb(ColorConstants.PurpleR, ColorConstants.PurpleG, ColorConstants.PurpleB),
+            Color.FromArgb(ColorConstants.DarkPurpleR, ColorConstants.DarkPurpleG, ColorConstants.DarkPurpleB),
+            Color.FromArgb(ColorConstants.VeryDarkPurpleR, ColorConstants.VeryDarkPurpleG, ColorConstants.VeryDarkPurpleB)
+        };
+        private ArkanoidGame gameEngine = null!;
+        private System.Windows.Forms.Timer gameLoopTimer = null!;
         private DateTime previousFrameTime;
         private float scaleX = 1f;
         private float scaleY = 1f;
         private int offsetX;
         private int offsetY;
         private readonly Random random = new Random();
-        private Point[] starPositions;
-        private BufferedGraphics bufferedGraphics;
+        private Point[] starPositions = null!;
+        private BufferedGraphics bufferedGraphics = null!;
         private bool isGameActive = true;
 
         /// <summary>
@@ -54,7 +66,7 @@ namespace ArkanoidWinForms
         /// </summary>
         public ArkanoidForm()
         {
-
+            InitializeComponent();
             InitializeStars();
             SetupForm();
             SetupGame();
@@ -70,8 +82,7 @@ namespace ArkanoidWinForms
                      ControlStyles.UserPaint |
                      ControlStyles.OptimizedDoubleBuffer, false);
             bufferedGraphics = BufferedGraphicsManager.Current.Allocate(
-                CreateGraphics(),
-                new Rectangle(0, 0, Width, Height)
+                CreateGraphics(), new Rectangle(0, 0, Width, Height)
             );
         }
 
@@ -122,7 +133,6 @@ namespace ArkanoidWinForms
         private void SetupGame()
         {
             gameEngine = new ArkanoidGame();
-            gameEngine.BlockDestroyed += (block) => { };
             gameEngine.PowerUpCollected += OnPowerUpCollected;
             gameEngine.GameOver += OnGameOver;
             gameEngine.GameWon += OnGameWon;
@@ -161,7 +171,7 @@ namespace ArkanoidWinForms
         /// <summary>
         /// Обработчик изменения размера окна
         /// </summary>
-        private void ArkanoidForm_Resize(object sender, EventArgs e)
+        private void ArkanoidForm_Resize(object? sender, EventArgs e)
         {
             CalculateScale();
             Refresh();
@@ -170,44 +180,42 @@ namespace ArkanoidWinForms
         /// <summary>
         /// Игровой цикл
         /// </summary>
-        private void GameLoopTick(object sender, EventArgs e)
+        private void GameLoopTick(object? sender, EventArgs e)
         {
             if (!isGameActive)
             {
                 return;
             }
-
             var currentTime = DateTime.Now;
             var deltaTime = (float)(currentTime - previousFrameTime).TotalSeconds;
             if (deltaTime > MaximumDeltaTime)
             {
                 deltaTime = MaximumDeltaTime;
             }
-
             previousFrameTime = currentTime;
             gameEngine.Update(deltaTime);
             DrawToBuffer();
-            bufferedGraphics.Render(Graphics.FromHwnd(Handle));
+            bufferedGraphics.Render();
         }
 
         /// <summary>
         /// Обработчик клика мыши
         /// </summary>
-        private void ArkanoidForm_MouseClick(object sender, MouseEventArgs e)
+        private void ArkanoidForm_MouseClick(object? sender, MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Left && !gameEngine.IsGameStarted)
             {
                 gameEngine.StartGame();
+
             }
         }
 
         /// <summary>
         /// Обработчик движения мыши
         /// </summary>
-        private void ArkanoidForm_MouseMove(object sender, MouseEventArgs e)
+        private void ArkanoidForm_MouseMove(object? sender, MouseEventArgs e)
         {
             var gameX = (e.X - offsetX) / scaleX;
-
             if (gameX >= 0 && gameX <= GameConstants.FieldWidth)
             {
                 gameEngine.MovePaddle(gameX);
@@ -217,7 +225,7 @@ namespace ArkanoidWinForms
         /// <summary>
         /// Обработчик отрисовки формы
         /// </summary>
-        private void ArkanoidForm_Paint(object sender, PaintEventArgs e)
+        private void ArkanoidForm_Paint(object? sender, PaintEventArgs e)
         {
             DrawToBuffer();
             bufferedGraphics.Render(e.Graphics);
@@ -253,8 +261,8 @@ namespace ArkanoidWinForms
             using var brush = new SolidBrush(Color.White);
             foreach (var star in starPositions)
             {
-                var starX = (int)(star.X * ClientSize.Width / FormDefaultWidth);
-                var starY = (int)(star.Y * ClientSize.Height / FormDefaultHeight);
+                var starX = star.X * ClientSize.Width / FormDefaultWidth;
+                var starY = star.Y * ClientSize.Height / FormDefaultHeight;
                 g.FillRectangle(brush, starX, starY, 1, 1);
             }
         }
@@ -287,26 +295,45 @@ namespace ArkanoidWinForms
         }
 
         /// <summary>
+        /// Получение цвета блока на основе его данных
+        /// </summary>
+        private Color GetBlockColor(Block block)
+        {
+            // Используем индекс ряда для выбора цвета из ColorConstants
+            var colorIndex = block.RowIndex % blockColors.Length;
+            var baseColor = blockColors[colorIndex];
+            // Добавляем вариацию для четных колонок используя Variation из ColorConstants
+            if (block.ColumnIndex % 2 == 0)
+            {
+                return Color.FromArgb(
+                    Math.Min(ColorConstants.MaxRgbValue, baseColor.R + ColorConstants.VariationR),
+                    Math.Min(ColorConstants.MaxRgbValue, baseColor.G + ColorConstants.VariationG),
+                    Math.Min(ColorConstants.MaxRgbValue, baseColor.B + ColorConstants.VariationB)
+                );
+            }
+            return baseColor;
+        }
+
+        /// <summary>
         /// Отрисовка блоков
         /// </summary>
         private void DrawBlocks(Graphics g)
         {
             foreach (var block in gameEngine.CurrentBlocks)
             {
-                using (var brush = new SolidBrush(block.BlockColor))
+                var blockColor = GetBlockColor(block);
+                using (var brush = new SolidBrush(blockColor))
                 {
                     g.FillRectangle(brush,
                         block.PositionX, block.PositionY,
                         block.ObjectWidth, block.ObjectHeight);
                 }
-
                 using (var pen = new Pen(Color.White, BlockBorderThickness))
                 {
                     g.DrawRectangle(pen,
                         block.PositionX, block.PositionY,
                         block.ObjectWidth, block.ObjectHeight);
                 }
-
                 if (block.MaximumHealth > 1)
                 {
                     DrawBlockHealth(g, block);
@@ -454,7 +481,6 @@ namespace ArkanoidWinForms
         /// </summary>
         private void ShowPowerUpMessage(PowerUp collectedPowerUp)
         {
-
             var message = GetPowerUpMessage(collectedPowerUp);
             using var g = CreateGraphics();
             using var messageFont = new Font("Arial", NormalFontSize + 4, FontStyle.Bold);
@@ -508,6 +534,7 @@ namespace ArkanoidWinForms
         /// <summary>
         /// Обработчик победы
         /// </summary>
+
         private void OnGameWon()
         {
             if (InvokeRequired)

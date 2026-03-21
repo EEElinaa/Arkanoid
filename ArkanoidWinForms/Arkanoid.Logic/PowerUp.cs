@@ -1,4 +1,4 @@
-namespace ArkanoidWinForms.Logic
+namespace Arkanoid.Logic
 {
     /// <summary>
     /// Представляет усиление
@@ -17,7 +17,6 @@ namespace ArkanoidWinForms.Logic
             /// <summary>Увеличение скорости мяча</summary>
             BallSpeedIncrease
         }
-
         /// <summary>Размер усиления</summary>
         public const float Size = 10f;
 
@@ -34,7 +33,6 @@ namespace ArkanoidWinForms.Logic
             PositionY = positionY;
             IsActive = true;
         }
-
         /// <summary>Тип усиления</summary>
         public PowerUpType Type { get; set; }
 

@@ -1,4 +1,4 @@
-namespace ArkanoidWinForms.Logic
+namespace Arkanoid.Logic
 {
     /// <summary>
     /// Константы игровой логики
@@ -34,5 +34,15 @@ namespace ArkanoidWinForms.Logic
 
         /// <summary>Шанс появления усиления (15%)</summary>
         public const double PowerUpSpawnChance = 0.15;
+
+        /// <summary>
+        /// Позиция платформы по Y (статическое свойство)
+        /// </summary>
+        public static float PaddleY { get; internal set; }
+
+        /// <summary>
+        /// Отступ мяча над платформой (статическое свойство)
+        /// </summary>
+        public static float BallOffsetAbovePaddle { get; internal set; }
     }
 }

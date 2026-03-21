@@ -1,4 +1,4 @@
-namespace ArkanoidWinForms.Logic
+namespace Arkanoid.Logic
 {
     /// <summary>
     /// Интерфейс для всех игровых объектов
