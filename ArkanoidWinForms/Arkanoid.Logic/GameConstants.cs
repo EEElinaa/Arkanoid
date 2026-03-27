@@ -17,15 +17,6 @@ namespace Arkanoid.Logic
         /// <summary>Количество колонок блоков</summary>
         public const int BlockColumns = 10;
 
-        /// <summary>Расстояние между блоками</summary>
-        public const int BlockSpacing = 5;
-
-        /// <summary>Отступ блоков слева</summary>
-        public const int BlocksOffsetLeft = 50;
-
-        /// <summary>Отступ блоков сверху</summary>
-        public const int BlocksOffsetTop = 50;
-
         /// <summary>Позиция платформы по Y</summary>
         public const int PaddlePositionY = 550;
 
@@ -35,14 +26,13 @@ namespace Arkanoid.Logic
         /// <summary>Шанс появления усиления (15%)</summary>
         public const double PowerUpSpawnChance = 0.15;
 
-        /// <summary>
-        /// Позиция платформы по Y (статическое свойство)
-        /// </summary>
-        public static float PaddleY { get; internal set; }
+        /// <summary>Расстояние между блоками</summary>
+        public const int BlockSpacing = 5;
 
-        /// <summary>
-        /// Отступ мяча над платформой (статическое свойство)
-        /// </summary>
-        public static float BallOffsetAbovePaddle { get; internal set; }
+        /// <summary>Отступ блоков слева</summary>
+        public const int BlocksOffsetLeft = 50;
+
+        /// <summary>Отступ блоков сверху</summary>
+        public const int BlocksOffsetTop = 50;
     }
 }

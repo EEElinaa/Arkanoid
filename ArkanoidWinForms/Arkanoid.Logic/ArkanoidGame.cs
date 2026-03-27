@@ -11,7 +11,6 @@ namespace Arkanoid.Logic
         private Paddle gamePaddle = null!;
         private Ball gameBall = null!;
         private bool isGameStarted;
-        public event Action<Block>? BlockDestroyed;
         public event Action<PowerUp>? PowerUpCollected;
         public event Action? GameOver;
         public event Action? GameWon;
@@ -60,7 +59,7 @@ namespace Arkanoid.Logic
                 for (var columnIndex = 0; columnIndex < GameConstants.BlockColumns; columnIndex++)
                 {
                     var blockX = GameConstants.BlocksOffsetLeft +
-                                columnIndex * (Block.DefaultWidth + GameConstants.BlockSpacing);
+                                 columnIndex * (Block.DefaultWidth + GameConstants.BlockSpacing);
                     var blockY = GameConstants.BlocksOffsetTop +
                                 rowIndex * (Block.DefaultHeight + GameConstants.BlockSpacing);
                     var newBlock = new Block(blockX, blockY, rowHealth);
@@ -234,7 +233,6 @@ namespace Arkanoid.Logic
                             activePowerUps.Add(currentBlock.ContainedPowerUp);
                         }
                         activeBlocks.RemoveAt(blockIndex);
-                        BlockDestroyed?.Invoke(currentBlock);
                     }
                     break; // Только одно столкновение за кадр
                 }

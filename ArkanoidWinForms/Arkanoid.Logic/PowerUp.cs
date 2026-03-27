@@ -31,7 +31,6 @@ namespace Arkanoid.Logic
             Type = type;
             PositionX = positionX;
             PositionY = positionY;
-            IsActive = true;
         }
         /// <summary>Тип усиления</summary>
         public PowerUpType Type { get; set; }
@@ -41,14 +40,5 @@ namespace Arkanoid.Logic
 
         /// <summary>Позиция по Y</summary>
         public float PositionY { get; set; }
-
-        /// <summary>Активно ли усиление</summary>
-        public bool IsActive { get; set; }
-
-        /// <summary>Размер (для отрисовки)</summary>
-        public float SizeValue => Size;
-
-        /// <summary>Скорость падения (для обновления)</summary>
-        public float FallSpeedValue => FallSpeed;
     }
 }

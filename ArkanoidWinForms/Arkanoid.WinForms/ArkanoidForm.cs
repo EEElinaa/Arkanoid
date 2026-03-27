@@ -1,5 +1,6 @@
 using Arkanoid.Logic;
 using Arkanoid.WinForms.Colors;
+using Arkanoid.WinForms;
 namespace ArkanoidWinForms
 {
     /// <summary>
@@ -7,28 +8,6 @@ namespace ArkanoidWinForms
     /// </summary>
     public partial class ArkanoidForm : Form
     {
-        private const int FormDefaultWidth = 820;
-        private const int FormDefaultHeight = 640;
-        private const int FormMinimumWidth = 640;
-        private const int FormMinimumHeight = 480;
-        private const int TimerInterval = 16;
-        private const float MaximumDeltaTime = 0.1f;
-        private const int BottomPanelHeight = 100;
-        private const int LegendSquareSize = 15;
-        private const int LineSpacing = 20;
-        private const int SmallFontSize = 8;
-        private const int NormalFontSize = 10;
-        private const int LargeFontSize = 20;
-        private const int ShadowOffset = 2;
-        private const int LeftColumnX = 10;
-        private const int CenterColumnX = 250;
-        private const int RightColumnX = 500;
-        private const int BorderThickness = 2;
-        private const int BlockBorderThickness = 1;
-        private const int PowerUpHalfSize = 5;
-        private const int HealthFontSize = 8;
-        private const int BorderOffset = 1;
-        private const int StarCount = 100;
         private readonly Color darkBlue = Color.FromArgb(0, 0, 50);
         private readonly Color pinkColor = Color.FromArgb(255, 105, 180);
         private readonly Color paddleGray = Color.FromArgb(150, 150, 150);
@@ -37,7 +16,6 @@ namespace ArkanoidWinForms
         private readonly Color redColor = Color.Red;
         private readonly Color blueColor = Color.Blue;
         private readonly Color greenColor = Color.Green;
-        // Цвета для блоков из ColorConstants
         private readonly Color[] blockColors = new Color[]
         {
             Color.FromArgb(ColorConstants.LightPinkR, ColorConstants.LightPinkG, ColorConstants.LightPinkB),
@@ -102,12 +80,12 @@ namespace ArkanoidWinForms
         /// </summary>
         private void InitializeStars()
         {
-            starPositions = new Point[StarCount];
-            for (var i = 0; i < StarCount; i++)
+            starPositions = new Point[UIConstants.StarCount];
+            for (var i = 0; i < UIConstants.StarCount; i++)
             {
                 starPositions[i] = new Point(
-                    random.Next(FormDefaultWidth),
-                    random.Next(FormDefaultHeight)
+                    random.Next(UIConstants.FormDefaultWidth),
+                    random.Next(UIConstants.FormDefaultHeight)
                 );
             }
         }
@@ -118,8 +96,8 @@ namespace ArkanoidWinForms
         private void SetupForm()
         {
             Text = "Арканоид";
-            Size = new Size(FormDefaultWidth, FormDefaultHeight);
-            MinimumSize = new Size(FormMinimumWidth, FormMinimumHeight);
+            Size = new Size(UIConstants.FormDefaultWidth, UIConstants.FormDefaultHeight);
+            MinimumSize = new Size(UIConstants.FormMinimumWidth, UIConstants.FormMinimumHeight);
             StartPosition = FormStartPosition.CenterScreen;
             Resize += ArkanoidForm_Resize;
             Paint += ArkanoidForm_Paint;
@@ -138,7 +116,7 @@ namespace ArkanoidWinForms
             gameEngine.GameWon += OnGameWon;
             gameLoopTimer = new System.Windows.Forms.Timer
             {
-                Interval = TimerInterval
+                Interval = UIConstants.TimerInterval
             };
             gameLoopTimer.Tick += GameLoopTick;
             gameLoopTimer.Start();
@@ -188,9 +166,9 @@ namespace ArkanoidWinForms
             }
             var currentTime = DateTime.Now;
             var deltaTime = (float)(currentTime - previousFrameTime).TotalSeconds;
-            if (deltaTime > MaximumDeltaTime)
+            if (deltaTime > UIConstants.MaximumDeltaTime)
             {
-                deltaTime = MaximumDeltaTime;
+                deltaTime = UIConstants.MaximumDeltaTime;
             }
             previousFrameTime = currentTime;
             gameEngine.Update(deltaTime);
@@ -261,8 +239,8 @@ namespace ArkanoidWinForms
             using var brush = new SolidBrush(Color.White);
             foreach (var star in starPositions)
             {
-                var starX = star.X * ClientSize.Width / FormDefaultWidth;
-                var starY = star.Y * ClientSize.Height / FormDefaultHeight;
+                var starX = star.X * ClientSize.Width / UIConstants.FormDefaultWidth;
+                var starY = star.Y * ClientSize.Height / UIConstants.FormDefaultHeight;
                 g.FillRectangle(brush, starX, starY, 1, 1);
             }
         }
@@ -272,12 +250,12 @@ namespace ArkanoidWinForms
         /// </summary>
         private void DrawGameBorder(Graphics g)
         {
-            using var borderPen = new Pen(borderColor, BorderThickness);
+            using var borderPen = new Pen(borderColor, UIConstants.BorderThickness);
             g.DrawRectangle(borderPen,
-                offsetX - BorderOffset,
-                offsetY - BorderOffset,
-                GameConstants.FieldWidth * scaleX + BorderThickness,
-                GameConstants.FieldHeight * scaleY + BorderThickness);
+                offsetX - UIConstants.BorderOffset,
+                offsetY - UIConstants.BorderOffset,
+                GameConstants.FieldWidth * scaleX + UIConstants.BorderThickness,
+                GameConstants.FieldHeight * scaleY + UIConstants.BorderThickness);
         }
 
         /// <summary>
@@ -291,6 +269,7 @@ namespace ArkanoidWinForms
             DrawPowerUps(g);
             DrawPaddle(g);
             DrawBall(g);
+
             g.ResetTransform();
         }
 
@@ -328,7 +307,7 @@ namespace ArkanoidWinForms
                         block.PositionX, block.PositionY,
                         block.ObjectWidth, block.ObjectHeight);
                 }
-                using (var pen = new Pen(Color.White, BlockBorderThickness))
+                using (var pen = new Pen(Color.White, UIConstants.BlockBorderThickness))
                 {
                     g.DrawRectangle(pen,
                         block.PositionX, block.PositionY,
@@ -346,7 +325,7 @@ namespace ArkanoidWinForms
         /// </summary>
         private void DrawBlockHealth(Graphics g, Block block)
         {
-            using var font = new Font("Arial", HealthFontSize, FontStyle.Bold);
+            using var font = new Font("Arial", UIConstants.HealthFontSize, FontStyle.Bold);
             var healthText = block.Health.ToString();
             var textSize = g.MeasureString(healthText, font);
             var x = block.PositionX + (block.ObjectWidth - textSize.Width) / 2;
@@ -364,8 +343,8 @@ namespace ArkanoidWinForms
                 var color = GetPowerUpColor(powerUp);
                 using var brush = new SolidBrush(color);
                 g.FillEllipse(brush,
-                    powerUp.PositionX - PowerUpHalfSize,
-                    powerUp.PositionY - PowerUpHalfSize,
+                    powerUp.PositionX - UIConstants.PowerUpHalfSize,
+                    powerUp.PositionY - UIConstants.PowerUpHalfSize,
                     PowerUp.Size, PowerUp.Size);
             }
         }
@@ -415,20 +394,20 @@ namespace ArkanoidWinForms
         /// </summary>
         private void DrawUserInterface(Graphics g)
         {
-            var bottomY = ClientSize.Height - BottomPanelHeight;
-            using var normalFont = new Font("Arial", NormalFontSize);
-            using var smallFont = new Font("Arial", SmallFontSize);
+            var bottomY = ClientSize.Height - UIConstants.BottomPanelHeight;
+            using var normalFont = new Font("Arial", UIConstants.NormalFontSize);
+            using var smallFont = new Font("Arial", UIConstants.SmallFontSize);
             using var whiteBrush = new SolidBrush(Color.White);
-            g.DrawString("УСИЛЕНИЯ:", normalFont, whiteBrush, LeftColumnX, bottomY);
-            DrawLegendItem(g, "Красный: Урон +1", redColor, LeftColumnX, bottomY + LineSpacing, smallFont);
-            DrawLegendItem(g, "Синий: Платформа +20", blueColor, LeftColumnX, bottomY + LineSpacing * 2, smallFont);
-            DrawLegendItem(g, "Зеленый: Скорость х1.2", greenColor, LeftColumnX, bottomY + LineSpacing * 3, smallFont);
+            g.DrawString("УСИЛЕНИЯ:", normalFont, whiteBrush, UIConstants.LeftColumnX, bottomY);
+            DrawLegendItem(g, "Красный: Урон +1", redColor, UIConstants.LeftColumnX, bottomY + UIConstants.LineSpacing, smallFont);
+            DrawLegendItem(g, "Синий: Платформа +20", blueColor, UIConstants.LeftColumnX, bottomY + UIConstants.LineSpacing * 2, smallFont);
+            DrawLegendItem(g, "Зеленый: Скорость х1.2", greenColor, UIConstants.LeftColumnX, bottomY + UIConstants.LineSpacing * 3, smallFont);
             g.DrawString($"Урон: {gameEngine.CurrentBall.Damage}",
-                normalFont, whiteBrush, CenterColumnX, bottomY + LineSpacing);
+                normalFont, whiteBrush, UIConstants.CenterColumnX, bottomY + UIConstants.LineSpacing);
             g.DrawString($"Блоков: {gameEngine.CurrentBlocks.Count}",
-                normalFont, whiteBrush, CenterColumnX, bottomY + LineSpacing * 2 + LineSpacing / 4);
-            g.DrawString("Управление: мышь", smallFont, whiteBrush, RightColumnX, bottomY + LineSpacing);
-            g.DrawString("Старт: ЛКМ", smallFont, whiteBrush, RightColumnX, bottomY + LineSpacing * 2);
+                normalFont, whiteBrush, UIConstants.CenterColumnX, bottomY + UIConstants.LineSpacing * 2 + UIConstants.LineSpacing / 4);
+            g.DrawString("Управление: мышь", smallFont, whiteBrush, UIConstants.RightColumnX, bottomY + UIConstants.LineSpacing);
+            g.DrawString("Старт: ЛКМ", smallFont, whiteBrush, UIConstants.RightColumnX, bottomY + UIConstants.LineSpacing * 2);
             if (!gameEngine.IsGameStarted)
             {
                 DrawStartMessage(g);
@@ -441,8 +420,8 @@ namespace ArkanoidWinForms
         private void DrawLegendItem(Graphics g, string text, Color color, int x, int y, Font font)
         {
             using var brush = new SolidBrush(color);
-            g.FillRectangle(brush, x, y, LegendSquareSize, LegendSquareSize);
-            g.DrawString(text, font, Brushes.White, x + LineSpacing, y);
+            g.FillRectangle(brush, x, y, UIConstants.LegendSquareSize, UIConstants.LegendSquareSize);
+            g.DrawString(text, font, Brushes.White, x + UIConstants.LineSpacing, y);
         }
 
         /// <summary>
@@ -452,12 +431,12 @@ namespace ArkanoidWinForms
         {
             const string message = "НАЖМИТЕ ЛКМ ЧТОБЫ НАЧАТЬ";
 
-            using var largeFont = new Font("Arial", LargeFontSize, FontStyle.Bold);
+            using var largeFont = new Font("Arial", UIConstants.LargeFontSize, FontStyle.Bold);
             var textSize = g.MeasureString(message, largeFont);
             var messageX = (ClientSize.Width - textSize.Width) / 2;
             var messageY = (ClientSize.Height - textSize.Height) / 2;
             g.DrawString(message, largeFont, new SolidBrush(shadowColor),
-                messageX + ShadowOffset, messageY + ShadowOffset);
+                messageX + UIConstants.ShadowOffset, messageY + UIConstants.ShadowOffset);
             g.DrawString(message, largeFont, new SolidBrush(pinkColor), messageX, messageY);
         }
 
@@ -483,12 +462,12 @@ namespace ArkanoidWinForms
         {
             var message = GetPowerUpMessage(collectedPowerUp);
             using var g = CreateGraphics();
-            using var messageFont = new Font("Arial", NormalFontSize + 4, FontStyle.Bold);
+            using var messageFont = new Font("Arial", UIConstants.NormalFontSize + 4, FontStyle.Bold);
             var textSize = g.MeasureString(message, messageFont);
             var messageX = (ClientSize.Width - textSize.Width) / 2;
             var messageY = (ClientSize.Height - textSize.Height) / 2;
             g.DrawString(message, messageFont, new SolidBrush(shadowColor),
-                messageX + ShadowOffset, messageY + ShadowOffset);
+                messageX + UIConstants.ShadowOffset, messageY + UIConstants.ShadowOffset);
             g.DrawString(message, messageFont, new SolidBrush(pinkColor), messageX, messageY);
         }
 

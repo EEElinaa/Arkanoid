@@ -3,7 +3,7 @@ namespace Arkanoid.Logic
     /// <summary>
     /// Представляет мяч в игре
     /// </summary>
-    public class Ball : IGameObject
+    public class Ball
     {
         /// <summary>Стандартная ширина</summary>
         public const int DefaultWidth = 15;
@@ -36,12 +36,6 @@ namespace Arkanoid.Logic
             Damage = DefaultDamage;
             IsMoving = false;
         }
-
-        public static int Diameter { get; internal set; }
-        public static float StartSpeed { get; internal set; }
-        public static object? StartDamage { get; internal set; }
-        public static float MinSpeed { get; internal set; }
-
         /// <summary>Позиция по X</summary>
         public float PositionX { get; set; }
 
@@ -65,10 +59,5 @@ namespace Arkanoid.Logic
 
         /// <summary>Флаг движения</summary>
         public bool IsMoving { get; set; }
-
-        /// <summary>
-        /// Урон за удар (статическое свойство)
-        /// </summary>
-        public object? DamagePerHit { get; set; }
     }
 }

@@ -3,7 +3,7 @@ namespace Arkanoid.Logic
     /// <summary>
     /// Представляет платформу, управляемую игроком
     /// </summary>
-    public class Paddle : IGameObject
+    public class Paddle
     {
         /// <summary>Стандартная ширина</summary>
         public const int DefaultWidth = 100;
@@ -34,15 +34,5 @@ namespace Arkanoid.Logic
 
         /// <summary>Высота (стандартная)</summary>
         public int ObjectHeight => DefaultHeight;
-
-        /// <summary>
-        /// Начальная ширина платформы
-        /// </summary>
-        public static int StartWidth { get; internal set; }
-
-        /// <summary>
-        /// Высота платформы (статическое свойство)
-        /// </summary>
-        public static int Height { get; internal set; }
     }
 }

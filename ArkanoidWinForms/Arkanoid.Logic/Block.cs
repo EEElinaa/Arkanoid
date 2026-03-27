@@ -4,7 +4,7 @@ namespace Arkanoid.Logic
     /// <summary>
     /// Игровой блок
     /// </summary>
-    public class Block : IGameObject
+    public class Block
     {
         /// <summary>
         /// Ширина блока по умолчанию
